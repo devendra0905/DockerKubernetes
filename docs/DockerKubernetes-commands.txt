@@ -1,0 +1,367 @@
+# ==========================================
+# KUBERNETES, DOCKER & DOCKER COMPOSE COMMANDS REFERENCE
+# ==========================================
+
+# ==========================================
+# 1. CLUSTER & NODE MANAGEMENT (KUBERNETES)
+# ==========================================
+
+# List all cluster nodes:
+kubectl get nodes
+
+# Check cluster nodes status with details (IP, OS, runtime):
+kubectl get nodes -o wide
+
+# View complete node details and events:
+kubectl describe node <node-name>
+
+# Delete specific nodes by name:
+kubectl delete node <node-1-name> <node-2-name> <node-3-name>
+
+# Remove all NotReady nodes at once:
+kubectl get nodes | awk '$2=="NotReady" {print $1}' | xargs -r kubectl delete node
+
+# Drain a node safely for maintenance:
+kubectl drain <node-name> --ignore-daemonsets --delete-emptydir-data
+
+# Mark a node as schedulable again:
+kubectl uncordon <node-name>
+
+# ==========================================
+# 2. PODS & DRY-RUN YAML GENERATION
+# ==========================================
+
+# List all pods in the default namespace:
+kubectl get pods
+
+# List all pods across all namespaces:
+kubectl get pods -A -o wide
+
+# Generate pod.yaml using dry-run:
+kubectl run nginx-pod --image=nginx:1.27 --port=80 --dry-run=client -o yaml > pod.yaml
+
+# Generate deployment.yaml using dry-run:
+kubectl create deployment nginx-deploy --image=nginx:1.27 --replicas=2 --port=80 --dry-run=client -o yaml > deployment.yaml
+
+# Apply single or multiple YAML files:
+kubectl apply -f pod.yaml -f deployment.yaml
+
+# Apply all manifests inside a directory at once:
+kubectl apply -f ./01-basics/
+
+# Check pod logs:
+kubectl logs <pod-name>
+
+# Check logs of a specific container in a multi-container pod:
+kubectl logs <pod-name> -c <container-name>
+
+# Open an interactive shell inside a running pod:
+kubectl exec -it <pod-name> -- /bin/sh
+
+# Debug pod errors or CrashLoopBackOff issues:
+kubectl describe pod <pod-name>
+
+# ==========================================
+# 3. DEPLOYMENTS & SCALING
+# ==========================================
+
+# List all deployments in the default namespace:
+kubectl get deployments
+
+# Scale deployment replicas up or down:
+kubectl scale deployment <deployment-name> --replicas=3
+
+# Update deployment image (rolling update):
+kubectl set image deployment/<deployment-name> <container-name>=nginx:1.28
+
+# Check rollout status:
+kubectl rollout status deployment/<deployment-name>
+
+# Rollback deployment to the previous stable version:
+kubectl rollout undo deployment/<deployment-name>
+
+# View deployment rollout history:
+kubectl rollout history deployment/<deployment-name>
+
+# ==========================================
+# 4. SERVICES & NETWORKING
+# ==========================================
+
+# Expose a deployment as a NodePort service and generate YAML:
+kubectl expose deployment <deployment-name> --type=NodePort --port=80 --name=web-svc --dry-run=client -o yaml > service.yaml
+
+# List all services and their assigned ports:
+kubectl get svc -o wide
+
+# Port-forward a service to your local machine for temporary access:
+kubectl port-forward svc/<service-name> 8080:80
+
+# ==========================================
+# 5. CONFIGMAP & SECRET
+# ==========================================
+
+# Generate a ConfigMap YAML using dry-run:
+kubectl create configmap app-config --from-literal=APP_ENV=prod --dry-run=client -o yaml > configmap.yaml
+
+# Generate a Secret YAML using dry-run:
+kubectl create secret generic app-secret --from-literal=DB_PASS=MyPass123 --dry-run=client -o yaml > secret.yaml
+
+# List all ConfigMaps and Secrets:
+kubectl get cm,secret
+
+# ==========================================
+# 6. CLEANUP / DELETE (KUBERNETES)
+# ==========================================
+
+# Delete resources created from YAML files:
+kubectl delete -f pod.yaml -f deployment.yaml
+
+# Force delete a stuck pod:
+kubectl delete pod <pod-name> --grace-period=0 --force
+
+# ==========================================
+# 7. NAMESPACES & CONTEXT
+# ==========================================
+
+# List all namespaces:
+kubectl get namespaces
+
+# Create a new namespace using dry-run:
+kubectl create namespace <namespace-name> --dry-run=client -o yaml > namespace.yaml
+
+# Set a default namespace for the current context:
+kubectl config set-context --current --namespace=<namespace-name>
+
+# View current kubeconfig contexts:
+kubectl config get-contexts
+
+# Switch to a different cluster context:
+kubectl config use-context <context-name>
+
+# ==========================================
+# 8. RESOURCE MONITORING & TROUBLESHOOTING
+# ==========================================
+
+# Check CPU and memory usage of nodes (requires metrics-server):
+kubectl top nodes
+
+# Check CPU and memory usage of pods (requires metrics-server):
+kubectl top pods -A
+
+# View cluster-wide recent events sorted by time:
+kubectl get events --sort-by=.metadata.creationTimestamp -A
+
+# View previous container logs after a crash/restart:
+kubectl logs <pod-name> --previous
+
+# Stream pod logs in real time:
+kubectl logs -f <pod-name>
+
+# Copy a file from a pod to your local machine:
+kubectl cp <namespace>/<pod-name>:/path/to/file ./local-file
+
+# Copy a file from your local machine to a pod:
+kubectl cp ./local-file <namespace>/<pod-name>:/path/to/file
+
+# ==========================================
+# 9. LABELS, ANNOTATIONS & NODE SCHEDULING
+# ==========================================
+
+# Show labels attached to all pods:
+kubectl get pods --show-labels
+
+# Add or update a label on a pod or node:
+kubectl label pod <pod-name> env=prod --overwrite
+
+# Filter pods using a label selector:
+kubectl get pods -l app=nginx
+
+# Cordon a node (prevent new pods from being scheduled):
+kubectl cordon <node-name>
+
+# Add a taint to a node:
+kubectl taint nodes <node-name> key=value:NoSchedule
+
+# Remove a taint from a node:
+kubectl taint nodes <node-name> key=value:NoSchedule-
+
+# ==========================================
+# 10. STORAGE, RBAC & CLUSTER INFO
+# ==========================================
+
+# List PersistentVolumes (PV) and PersistentVolumeClaims (PVC):
+kubectl get pv,pvc -A
+
+# Check cluster API server and CoreDNS info:
+kubectl cluster-info
+
+# List all available API resources and their short names:
+kubectl api-resources
+
+# Check if a user/service account has permission for an action:
+kubectl auth can-i create deployments --namespace=default
+
+# Inspect documentation/fields for any Kubernetes resource:
+kubectl explain pod.spec.containers
+
+# ==========================================
+# 11. DOCKER COMPOSE PLUGIN INSTALLATION (AWS LINUX / RHEL / CENTOS)
+# ==========================================
+
+# Create Docker CLI plugins directory:
+mkdir -p /usr/local/lib/docker/cli-plugins
+
+# Download latest Docker Compose binary (x86_64):
+curl -SL https://github.com/docker/compose/releases/latest/download/docker-compose-linux-x86_64 -o /usr/local/lib/docker/cli-plugins/docker-compose
+
+# Make the binary executable:
+chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+
+# Verify installation:
+docker compose version
+
+# ==========================================
+# 12. DOCKER COMPOSE SETUP (NGINX + REDIS) & LIFECYCLE
+# ==========================================
+
+# Create HTML folder and index.html (use single quotes to avoid bash '!' event error):
+mkdir -p nginx-docker-compose
+echo '<h1>Hello from Docker Compose!</h1>' > nginx-docker-compose/index.html
+
+# Check which process is using port 8080 (if "address already in use" occurs):
+ss -tulpn | grep 8080
+
+# Replace host port 8080 with 8081 in docker-compose.yaml:
+sed -i 's/"8080:80"/"8081:80"/' docker-compose.yaml
+
+# Update volume mount path in docker-compose.yaml (if needed):
+sed -i 's|./html:/usr/share/nginx/html:ro|/root/nginx-docker-compose:/usr/share/nginx/html:ro|' docker-compose.yaml
+
+# Start all containers in detached mode (uses docker-compose.yaml by default):
+docker compose up -d
+
+# Start using a specific Compose file:
+docker compose -f docker-compose.yaml up -d
+
+# Rebuild images and start services:
+docker compose up -d --build
+
+# Check status of Compose containers:
+docker compose ps
+
+# View live logs of all Compose services:
+docker compose logs -f
+
+# View live logs of a specific service:
+docker compose logs -f web
+
+# Test Nginx web page locally on EC2:
+# Note: To access http://<EC2-PUBLIC-IP>:8081 in a browser, allow Custom TCP port 8081 in Security Group Inbound Rules.
+curl http://localhost:8081
+
+# Test Redis container connectivity (expected output: PONG):
+docker exec -it my-redis redis-cli ping
+
+# Execute a shell inside a running service container:
+docker compose exec web /bin/bash
+docker compose exec cache sh
+
+# Stop services without removing containers:
+docker compose stop
+
+# Start stopped services:
+docker compose start
+
+# Restart all or a specific service:
+docker compose restart
+docker compose restart web
+
+# Validate docker-compose.yaml syntax:
+docker compose config
+
+# Stop and remove containers & custom network (keeps named volumes):
+docker compose down
+
+# Stop and remove containers, networks, AND named volumes:
+docker compose down -v
+
+# ==========================================
+# 13. DOCKER CONTAINER MANAGEMENT
+# ==========================================
+
+# List only running containers:
+docker ps
+
+# List all containers (running + stopped):
+docker ps -a
+
+# Run a single container in background with port mapping:
+docker run -d --name my-nginx -p 8081:80 nginx:1.27
+
+# Stop / start / restart a container:
+docker stop <container-name-or-id>
+docker start <container-name-or-id>
+docker restart <container-name-or-id>
+
+# Remove a stopped container (add -f to force remove running container):
+docker rm <container-name-or-id>
+docker rm -f <container-name-or-id>
+
+# View container logs:
+docker logs <container-name-or-id>
+docker logs -f --tail 50 <container-name-or-id>
+
+# Execute a command inside a running container:
+docker exec -it <container-name-or-id> /bin/bash
+
+# View detailed JSON configuration (IP, mounts, env, ports):
+docker inspect <container-name-or-id>
+
+# Check real-time CPU and memory usage of containers:
+docker stats
+
+# ==========================================
+# 14. DOCKER IMAGE MANAGEMENT
+# ==========================================
+
+# List downloaded Docker images:
+docker images
+
+# Pull an image from Docker Hub:
+docker pull nginx:1.27
+
+# Build an image from a Dockerfile in the current directory:
+docker build -t my-app:1.0 .
+
+# Tag an image for pushing to Docker Hub:
+docker tag my-app:1.0 <username>/my-app:1.0
+
+# Login and push an image to Docker Hub:
+docker login
+docker push <username>/my-app:1.0
+
+# Remove a Docker image:
+docker rmi <image-name-or-id>
+
+# ==========================================
+# 15. DOCKER VOLUMES, NETWORKS & CLEANUP
+# ==========================================
+
+# List and inspect Docker volumes:
+docker volume ls
+docker volume inspect <volume-name>
+docker volume rm <volume-name>
+
+# List and inspect Docker networks:
+docker network ls
+docker network inspect <network-name>
+docker network rm <network-name>
+
+# Remove unused stopped containers, dangling images, and unused networks:
+docker system prune
+
+# Remove ALL unused containers, images, networks, and volumes (use carefully):
+docker system prune -a --volumes
+
+# Check Docker disk usage:
+docker system df
