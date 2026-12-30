@@ -6,6 +6,8 @@
 
 - Synced `README.md` repository structure with actual files (`Docker-project/nginx-redis-docker-compose.yaml` and `docs/DockerKubernetes-commands.txt`).
 - Removed references to missing command files (`docker-and-compose-commands.md` and `kubernetes-commands.txt`).
+- Added production Docker & Kubernetes labs: multi-stage `Dockerfile` (`Docker-project/multi-stage-dockerfile/Dockerfile`), `deployment-probes-limits.yaml` (probes, requests/limits, RollingUpdate), `hpa.yaml` (`autoscaling/v2`), `network-policy.yaml`, and `ingress.yaml`.
+- Resolved Hadolint `DL3066` (numeric UID/GID `10001:10001`) and `DL3025` (JSON exec notation for `HEALTHCHECK CMD`) to pass `Code Lint` checks.
 
 ---
 **Date** - **23 December 2026**
