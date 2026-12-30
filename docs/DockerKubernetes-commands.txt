@@ -365,3 +365,51 @@ docker system prune -a --volumes
 
 # Check Docker disk usage:
 docker system df
+
+# ==========================================
+# 16. KUBERNETES AUTOSCALING, INGRESS & NETWORK POLICY
+# ==========================================
+
+# Generate an HPA YAML using dry-run (CPU-based autoscaling):
+kubectl autoscale deployment web-prod-deployment --cpu-percent=70 --min=2 --max=6 --dry-run=client -o yaml > hpa.yaml
+
+# List all HorizontalPodAutoscalers and check current CPU targets:
+kubectl get hpa -A
+
+# Describe HPA details and scaling events:
+kubectl describe hpa web-prod-hpa
+
+# List all Ingress resources and assigned addresses/hosts:
+kubectl get ingress -A
+
+# Describe Ingress routing rules and backend services:
+kubectl describe ingress web-prod-ingress
+
+# List and inspect NetworkPolicies:
+kubectl get networkpolicy -A
+kubectl describe networkpolicy allow-web-ingress
+
+# Validate a manifest with server-side dry-run before applying:
+kubectl apply --dry-run=server -f deployment-probes-limits.yaml
+
+# ==========================================
+# 17. DOCKER MULTI-STAGE BUILD & SECURITY CHECKS
+# ==========================================
+
+# Build an image from a specific Dockerfile (e.g., multi-stage lab):
+docker build -f Docker-project/multi-stage-dockerfile/Dockerfile -t web-multistage:1.0 Docker-project/multi-stage-dockerfile
+
+# Compare image size (to verify multi-stage optimization):
+docker images web-multistage:1.0
+
+# Verify container is running as non-root user (expected: 10001):
+docker run --rm --entrypoint id web-multistage:1.0
+
+# Check container HEALTHCHECK status:
+docker inspect --format='{{json .State.Health.Status}}' <container-name-or-id>
+
+# View image layer history and size per layer:
+docker history web-multistage:1.0
+
+# Scan image locally for vulnerabilities (if Trivy is installed):
+trivy image web-multistage:1.0
