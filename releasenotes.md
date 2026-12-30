@@ -2,6 +2,12 @@
 
 ## Release Notes
 
+**Date** - **30 December 2026**
+
+- Synced `README.md` repository structure with actual files (`Docker-project/nginx-redis-docker-compose.yaml` and `docs/DockerKubernetes-commands.txt`).
+- Removed references to missing command files (`docker-and-compose-commands.md` and `kubernetes-commands.txt`).
+
+---
 **Date** - **23 December 2026**
 
 - Initialized repository with standardized template files and documentation.
